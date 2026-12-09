@@ -269,12 +269,17 @@ def apply_delta_changes(
     now_ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     pools = fetch_reference_pools(conn)
 
-    # Đảm bảo tính idempotent nếu chạy lại dải mã '99%'
+    # Đảm bảo tính idempotent nếu chạy lại dải mã '99%' (đồng bộ xóa trên cả Mirror nếu bật sync_to_mirror)
     max_new_ma_cd = f"99{bulk_insert_count:08d}"
     cur.execute(
         "DELETE FROM VSS_HO_GD_NHANKHAU WHERE MA_CD >= '9900000001' AND MA_CD <= ?;",
         (max_new_ma_cd,),
     )
+    if sync_to_mirror:
+        cur.execute(
+            "DELETE FROM MIR_VSS_HO_GD_NHANKHAU WHERE MA_CD >= '9900000001' AND MA_CD <= ?;",
+            (max_new_ma_cd,),
+        )
     conn.commit()
 
     cur.execute("SELECT COALESCE(MAX(ID), 0) FROM VSS_HO_GD_NHANKHAU")
@@ -524,6 +529,8 @@ def apply_delta_changes(
     for idx, (row_id, old_ma_cd, ma_ho_gd) in enumerate(reissue_targets, start=1):
         new_ma_cd = f"8800000{idx:03d}"
         cur.execute("DELETE FROM VSS_HO_GD_NHANKHAU WHERE MA_CD = ?", (new_ma_cd,))
+        if sync_to_mirror:
+            cur.execute("DELETE FROM MIR_VSS_HO_GD_NHANKHAU WHERE MA_CD = ?", (new_ma_cd,))
         before_row = fetch_row_as_dict(cur, row_id)
         cur.execute(
             """

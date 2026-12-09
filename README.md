@@ -15,7 +15,7 @@ Bảng tổng hợp tiến độ và liên kết trực tiếp đến tài liệ
 | **Tuần 1** | **Khảo sát, Thiết kế, Sinh dữ liệu giả lập & Đồng bộ Nguồn $\rightarrow$ Mirror** | `p1_source_and_mirror/` | **HOÀN THÀNH 100%** | [README Chi Tiết Tuần 1](p1_source_and_mirror/README.md) |
 | **Tuần 2** | **Chuẩn hóa dữ liệu công dân (C360) & Đồng bộ Near Real-time qua Queue** | `p2_c360_standardization/` | **HOÀN THÀNH 100%** | [README Chi Tiết Tuần 2](p2_c360_standardization/README.md) |
 | **Tuần 3** | **Job Đối soát dữ liệu 3 tầng, Dashboard BI & Dịch vụ 4 REST APIs C360** | `p3_reconciliation_bi_api/` | **HOÀN THÀNH 100%** | [README Chi Tiết Tuần 3](p3_reconciliation_bi_api/README.md) |
-| **Tuần 4** | **Lập lịch Apache Airflow, Kịch bản Kiểm thử Toàn trình E2E & Nghiệm thu** | `p4_airflow_and_e2e_test/` | **KẾ HOẠCH & ĐẶC TẢ** | [README Chi Tiết Tuần 4](p4_airflow_and_e2e_test/README.md) |
+| **Tuần 4** | **Lập lịch Apache Airflow, Kịch bản Kiểm thử Toàn trình E2E & Nghiệm thu** | `p4_airflow_and_e2e_test/` | **HOÀN THÀNH 100%** | [README Chi Tiết Tuần 4](p4_airflow_and_e2e_test/README.md) |
 
 ---
 
@@ -130,13 +130,17 @@ hgd_c360_pipeline/
 │       ├── audit.py                    # Async Batch Audit Logger vào C360_API_AUDIT_LOG
 │       ├── schemas.py                  # Pydantic Request/Response Schemas
 │       └── routers/citizen.py          # 4 Endpoints tra cứu (Cascade 3 tầng, Lô, Tìm kiếm, Thay đổi)
-└── p4_airflow_and_e2e_test/            # TUẦN 4: Airflow DAGs & Bộ Kiểm thử Toàn trình E2E
-    ├── README.md                       # Kế hoạch & Đặc tả kỹ thuật chi tiết Tuần 4
-    ├── dags/                           # Thư mục chứa các Apache Airflow DAGs
-    └── tests/                          # Test Suite tự động bằng Pytest
+└── p4_airflow_and_e2e_test/            # TUẦN 4: Airflow DAGs & Bộ Kiểm thử Toàn trình E2E (Đã hoàn thành 100%)
+    ├── README.md                       # Báo cáo & Hướng dẫn Nghiệm thu Tuần 4
+    ├── dags/                           # 3 Apache Airflow DAGs điều phối toàn trình
+    │   ├── dag_01_initial_setup_full_load.py
+    │   ├── dag_02_cdc_near_realtime_monitor.py
+    │   └── dag_03_daily_reconciliation_dq.py
+    └── tests/                          # Bộ Test Suite tự động toàn dự án (11/11 PASSED)
         ├── test_week1_p1.py            # Unit & Integration test Tuần 1 (2/2 PASSED)
         ├── test_week2_p2.py            # Unit & Integration test Tuần 2 (3/3 PASSED)
-        └── test_week3_api_and_recon.py # Unit & Integration test Tuần 3 + Live BI Flow (4/4 PASSED)
+        ├── test_week3_api_and_recon.py # Unit & Integration test Tuần 3 + Live BI Flow (4/4 PASSED)
+        └── test_week4_e2e.py           # Airflow DAGs & Kiểm thử E2E 8 bước khép kín (2/2 PASSED)
 ```
 
 ---
@@ -178,7 +182,7 @@ uvicorn p3_reconciliation_bi_api.api.main:app --host 0.0.0.0 --port 8000
 python p1_source_and_mirror/gen_delta_changes.py --insert-count 100000
 python p2_c360_standardization/c360_nrt_worker.py --batch-size 20000
 
-# 5. Chạy bộ kiểm thử tự động Pytest cho Tuần 1, Tuần 2 & Tuần 3 (9/9 PASSED)
+# 5. Chạy toàn bộ bộ kiểm thử tự động Pytest cho cả 4 Tuần (11/11 PASSED)
 pytest p4_airflow_and_e2e_test/tests/ -v
 ```
 

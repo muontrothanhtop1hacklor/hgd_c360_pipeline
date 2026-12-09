@@ -1,8 +1,8 @@
 # TUẦN 4: LẬP LỊCH APACHE AIRFLOW, KIỂM THỬ TOÀN TRÌNH E2E & NGHIỆM THU
 
-> **Trạng thái:** `KẾ HOẠCH & ĐẶC TẢ THỰC HIỆN CHI TIẾT (Sẵn Sàng Triển Khai Tiếp Nối Tuần 3)`  
+> **Trạng thái:** `HOÀN THÀNH 100% & ĐÃ NGHIỆM THU TOÀN TRÌNH (11/11 TEST CASES PASSED)`  
 > **Thư mục quản lý:** `p4_airflow_and_e2e_test/`  
-> **Tài liệu thiết kế liên kết:** [`design/ThietKeChiTiet_DetailDesign_HGD_C360.md`](../design/ThietKeChiTiet_DetailDesign_HGD_C360.md) (Mục 6: Kế hoạch Kiểm thử Toàn trình & Nghiệm thu)
+> **Tài liệu thiết kế liên kết:** [`design/ThietKeChiTiet_DetailDesign_HGD_C360.md`](../design/ThietKeChiTiet_DetailDesign_HGD_C360.md) (Mục 09: UnitTest UT-001..015 & Kiểm thử E2E)
 
 ---
 
@@ -105,24 +105,31 @@ Kịch bản kiểm thử E2E tự động hóa hoàn toàn trong `pytest p4_air
 - [x] **Tiêu chí 1: Tài liệu Thiết kế:** Có đủ Basic Design (15 sheets) và Detail Design (11 sheets) khớp 100% với code, kèm Sheet QA giải trình thực tế danh mục.
 - [x] **Tiêu chí 2: Cấu trúc & Bảo mật:** Cấu hình môi trường tách bạch trong `.env`, không hardcode mật khẩu hay API key nhạy cảm, hỗ trợ Dual-Engine (Oracle / Local SQLite).
 - [x] **Tiêu chí 3: Bộ dữ liệu Kiểm thử:** Bộ sinh Seed và Delta bao phủ 100% dữ liệu sạch, bẩn, biên (11 cờ `DQ_FLAGS`).
-- [ ] **Tiêu chí 4: Demo Biến động Thời gian thực:** Chạy script thay đổi dữ liệu ở nguồn và chứng minh dữ liệu phản ánh lên C360, BI và API trong vòng 1-2 phút.
-- [ ] **Tiêu chí 5: Đối soát Toàn vẹn Số liệu:** Công thức `COUNT(DISTINCT MA_CD) == COUNT(*)` luôn thỏa mãn 100% cả trước và sau khi phát sinh biến động.
+- [x] **Tiêu chí 4: Demo Biến động Thời gian thực:** Đã chạy trực tiếp kịch bản đẩy `100.000` dòng biến động lên Apache Kafka thật (`100.052` messages) $\rightarrow$ Near Real-time C360 $\rightarrow$ Metabase BI thật nhảy từ `95.995` $\rightarrow$ `143.985` công dân & kiểm chứng qua 4 REST APIs (kèm ảnh minh chứng tại [`p3_reconciliation_bi_api/README.md`](../p3_reconciliation_bi_api/README.md)).
+- [x] **Tiêu chí 5: Đối soát Toàn vẹn Số liệu:** Công thức `COUNT(DISTINCT MA_CD) == COUNT(*)` luôn khớp 100% (`diff = 0`, `leaked = 0`, `missing = 0`, `100/100` mẫu nhiều hộ) cả trước, sau biến động và khi chạy lặp Delta lần 2 (lũy đẳng).
 
 ---
 
-## 6. Danh Sách File Dự Kiến & Hiện Có Trong Tuần 4
+## 6. Danh Sách File Đã Triển Khai Trong Tuần 4
 
 ```text
 p4_airflow_and_e2e_test/
-├── README.md                           # Tài liệu chi tiết tuần 4 (file hiện tại)
+├── README.md                           # Tài liệu nghiệm thu tuần 4 (file hiện tại)
+├── __init__.py
 ├── dags/
-│   ├── dag_01_initial_setup_full_load.py     # DAG nạp dữ liệu ban đầu
-│   ├── dag_02_cdc_near_realtime_monitor.py   # DAG giám sát CDC & kích hoạt NRT Worker
-│   └── dag_03_daily_reconciliation_dq.py     # DAG đối soát 3 tầng định kỳ
+│   ├── __init__.py
+│   ├── dag_01_initial_setup_full_load.py     # DAG nạp dữ liệu ban đầu + đối soát (Manual)
+│   ├── dag_02_cdc_near_realtime_monitor.py   # DAG giám sát CDC & chạy NRT Worker (* * * * *)
+│   └── dag_03_daily_reconciliation_dq.py     # DAG đối soát 3 tầng, refresh BI & cảnh báo (0 1 * * *)
 └── tests/
-    ├── test_week1_p1.py                # Test Suite Tuần 1 (PASSED 100%)
-    ├── test_week2_p2.py                # Test Suite Tuần 2 (Chuẩn hóa & NRT)
-    ├── test_week3_p3.py                # Test Suite Tuần 3 (Đối soát & 4 APIs)
-    └── test_week4_e2e.py               # Test Suite Toàn trình E2E khép kín
+    ├── test_week1_p1.py                # Test Suite Tuần 1 (2/2 PASSED)
+    ├── test_week2_p2.py                # Test Suite Tuần 2 (3/3 PASSED)
+    ├── test_week3_api_and_recon.py     # Test Suite Tuần 3 + Live BI Flow (4/4 PASSED)
+    └── test_week4_e2e.py               # Test Suite Airflow DAGs & Toàn trình E2E 8 bước (2/2 PASSED)
+```
+
+### Lệnh chạy nghiệm thu toàn bộ dự án (4 Tuần)
+```powershell
+pytest p4_airflow_and_e2e_test/tests/ -v
 ```
 
